@@ -1,139 +1,176 @@
 <div align="center">
-
-  <img src="Preview.jpg" alt="PGClockPRO Preview" width="900">
-
-  <h1>PGClockPRO</h1>
-
-  <p dir="rtl">
-    قالب فارسی/انگلیسی، سبک و شیشه‌ای برای صفحه اشتراک کاربران پاسارگارد
-  </p>
-
-  <p>
-    <img src="https://img.shields.io/badge/PasarGuard-Compatible-005bb5?style=for-the-badge" alt="PasarGuard">
-    <img src="https://img.shields.io/badge/Language-FA%20%7C%20EN-8fc7ff?style=for-the-badge" alt="Language">
-    <img src="https://img.shields.io/badge/Theme-Dark%20%7C%20Light-1a1a2e?style=for-the-badge" alt="Theme">
-    <img src="https://img.shields.io/badge/Mobile-First-70e49d?style=for-the-badge" alt="Mobile">
-  </p>
-
+  <img src="Preview.jpg" alt="PGClock Pro Preview" width="900">
 </div>
 
----
+<h1 align="center">PGClock Pro</h1>
 
-<div dir="rtl" align="right">
+<p align="center">
+  نسخهٔ حرفه‌ای — قالب اشتراک با برند، زیرعنوان و لوگوی سفارشی
+</p>
+
+<p align="center">
+  <a href="#نصب-خودکار">نصب خودکار</a> ·
+  <a href="#نصب-دستی">نصب دستی</a> ·
+  <a href="#سفارشی‌سازی-برند">سفارشی‌سازی برند</a> ·
+  <a href="#تنظیمات-پنل">تنظیمات پنل</a> ·
+  <a href="#نسخه‌های-دیگر">نسخه‌های دیگر</a>
+</p>
+
+---
 
 ## ویژگی‌ها
 
-- طراحی شیشه‌ای، مدرن و مناسب موبایل
-- فارسی (پیش‌فرض) و انگلیسی + تم تاریک/روشن
-- اطلاعات اشتراک، نمودار مصرف، هشدار حجم/زمان
-- کانفیگ‌ها با کپی، QR و دانلود برای وایرگارد 
-- اپلیکیشن‌ها از پنل + تشخیص سیستم‌عامل
----
-
-## ⚠️ تغییر برند (اجباری)
-
-قبل از انتشار، در `index.html` عبارت **`DEFAULT_BRAND`** را پیدا کنید (حدود خط **۱۹۶۴**) و مقادیر دمو را عوض کنید:
-
-</div>
-
-```javascript
-var DEFAULT_BRAND = {
-  name: "نام برند شما",            // خط 1965 — عنوان هدر
-  subtitle: {
-    fa: "شعار فارسی",              // خط 1967
-    en: "English tagline"          // خط 1968
-  },
-  logoUrl: "https://example.com/logo.png"  // خط 1970 — خالی = آیکن پیش‌فرض
-};
-```
-
-<div dir="rtl" align="right">
-
-| فیلد | کار |
-|------|-----|
-| `name` | نام فروشگاه در بالای صفحه |
-| `subtitle.fa` / `subtitle.en` | شعار زیر نام (با زبان عوض می‌شود) |
-| `logoUrl` | آدرس لوگو (PNG/SVG، HTTPS یا مسیر `/static/logo.png`) |
-
-اختیاری — عنوان تب مرورگر، **خط ۷**:
-
-</div>
-
-```html
-<title>نام برند شما</title>
-```
-
-<div dir="rtl" align="right">
+- همهٔ امکانات نسخهٔ استاندارد
+- نام برند، زیرعنوان و لوگوی سفارشی
+- اعمال خودکار برندینگ با اسکریپت نصب
+- رابط شیشه‌ای برای موبایل، تبلت و دسکتاپ
+- یک فایل HTML — بدون Node.js و build
 
 ---
 
-## نصب سریع
+## نصب خودکار
 
-فایل را در مسیر قالب قرار دهید:
-
-</div>
+روی سرور **Ubuntu** با Pasarguard نصب‌شده:
 
 ```bash
-sudo mkdir -p /var/lib/pasarguard/templates/subscription/
-sudo wget -N -P /var/lib/pasarguard/templates/subscription/ https://raw.githubusercontent.com/Mrclocks/PGClockPRO/main/index.html
+curl -fsSL https://raw.githubusercontent.com/Mrclocks/PGClockPRO/main/install.sh -o /tmp/pgclock-install.sh && sudo bash /tmp/pgclock-install.sh
 ```
 
-<div dir="rtl" align="right">
-
-
-فایل `.env` را ویرایش کنید:
-
-</div>
+یا:
 
 ```bash
-sudo nano /opt/pasarguard/.env
+wget -qO /tmp/pgclock-install.sh https://raw.githubusercontent.com/Mrclocks/PGClockPRO/main/install.sh && sudo bash /tmp/pgclock-install.sh
 ```
+
+
+در منو گزینه **۳) PGClock Pro** را انتخاب کنید. سپس از شما پرسیده می‌شود:
+
+- **نام برند** (FA و EN)
+- **زیرعنوان / توضیح کوتاه** (FA و EN)
+- **آدرس لوگو** (`https://` — قبل از نصب اعتبارسنجی می‌شود)
+
+### اسکریپت چه کار می‌کند؟
+
+1. منوی انتخاب نسخه (`Lite` / `PGClock` / `Pro`)
+2. برای Pro: دریافت اطلاعات برند و patch خودکار روی `index.html`
+3. ذخیره در:
+
+```text
+/var/lib/pasarguard/templates/subscription/index.html
+```
+
+4. به‌روزرسانی `/opt/pasarguard/.env`:
 
 ```env
 CUSTOM_TEMPLATES_DIRECTORY="/var/lib/pasarguard/templates/"
 SUBSCRIPTION_PAGE_TEMPLATE="subscription/index.html"
 ```
 
-<div dir="rtl" align="right">
+5. اجرای `pasarguard restart`
 
-ریستارت:
+**قرارداد قالب (این کلیدها را ثابت نگه دارید):**
 
-</div>
+```javascript
+var DEFAULT_BRAND = {
+  name: "...",
+  subtitle: { fa: "...", en: "..." },
+  logoUrl: "..."
+};
+```
+
+شناسه‌های HTML اختیاری: `brand-title`، `brand-subtitle`، `brand-img`
+
+> **پیش‌نیازها:** `wget`، `curl`، `python3`
+
+---
+
+## نصب دستی
+
+### ۱. دانلود قالب
+
+```bash
+sudo mkdir -p /var/lib/pasarguard/templates/subscription/
+sudo wget -N -O /var/lib/pasarguard/templates/subscription/index.html \
+  https://raw.githubusercontent.com/Mrclocks/PGClockPRO/main/index.html
+```
+
+### ۲. ویرایش برند (اختیاری)
+
+فایل را باز کنید و بلوک `DEFAULT_BRAND` را ویرایش کنید:
+
+```javascript
+var DEFAULT_BRAND = {
+  name: "نام برند شما",
+  subtitle: {
+    fa: "پنل اشتراک",
+    en: "Subscription panel"
+  },
+  logoUrl: "https://example.com/logo.png"
+};
+```
+
+### ۳. تنظیم Pasarguard
+
+```bash
+sudo nano /opt/pasarguard/.env
+```
+
+اضافه یا به‌روز کنید:
+
+```env
+CUSTOM_TEMPLATES_DIRECTORY="/var/lib/pasarguard/templates/"
+SUBSCRIPTION_PAGE_TEMPLATE="subscription/index.html"
+```
+
+### ۴. راه‌اندازی مجدد
 
 ```bash
 sudo pasarguard restart
 ```
 
-<div dir="rtl" align="right">
+> برای اعمال خودکار برندینگ، از **اسکریپت نصب** استفاده کنید.
 
 ---
 
-## نصب روی هاست
+## سفارشی‌سازی برند
 
-فایل‌های نسخه هاست را در root آپلود کنید و `BASE_URL` را تنظیم کنید:
-
-</div>
+### در کد (`index.html`)
 
 ```javascript
-const BASE_URL = 'https://panel-URL:PORT';
+var DEFAULT_BRAND = {
+  name: "MrClock Template",
+  subtitle: {
+    fa: "پنل اشتراک",
+    en: "Subscription panel"
+  },
+  logoUrl: ""
+};
 ```
 
-<div dir="rtl" align="right">
+### Inject قبل از لود صفحه
 
-برند را در `index.html` مطابق بخش بالا تغییر دهید.
+```html
+<script>
+  window.MRCLOCK_BRAND = {
+    name: "نام برند شما",
+    subtitle: { fa: "زیرعنوان", en: "Your tagline" },
+    logoUrl: "https://example.com/logo.png"
+  };
+</script>
+```
 
 ---
 
-## اعلان و اپلیکیشن‌ها
+## تنظیمات پنل
 
-از پنل پاسارگارد: **تنظیمات → اشتراک** — متن اعلان، لینک پشتیبانی و لیست اپ‌ها. نیازی به ویرایش قالب نیست.
+1. پنل Pasarguard → **Settings → Subscription**
+2. ویرایش **announcement** و **announcement link**
+3. افزودن/ویرایش اپ‌ها در بخش apps
 
 ---
 
-<div align="center">
 
-**PGClockPRO**
+## نسخه‌های دیگر
 
-</div>
-
-</div>
+- [PGClock Lite](https://github.com/Mrclocks/PGClockLite) — سبک‌تر و سریع‌تر
+- [PGClock](https://github.com/Mrclocks/PGClock) — نسخهٔ استاندارد
