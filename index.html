@@ -53,7 +53,8 @@
       --bad-surface-strong: rgba(255, 143, 134, 0.14);
       --os-current-line: rgba(112, 228, 157, 0.58);
       --os-current-surface: rgba(112, 228, 157, 0.10);
-      --modal-overlay: rgba(0, 0, 0, 0.28);
+      --modal-overlay: rgba(0, 0, 0, 0.58);
+      --modal-surface: rgba(10, 12, 22, 0.96);
       --accent: #8fc7ff;
       --good: #70e49d;
       --warn: #f4c86c;
@@ -65,9 +66,10 @@
       --r-sm: 12px;
       --r-group: 18px;
       --page: 1120px;
-      --nav-height: 70px;
+      --nav-height: 78px;
       --nav-offset: 22px;
       --nav-gap: 28px;
+      --page-bottom: calc(var(--nav-height) + var(--nav-offset) + env(safe-area-inset-bottom, 0px) + var(--nav-gap));
       --stat-cyan: #22d3ee;
       --stat-cyan-bg: rgba(34, 211, 238, 0.12);
       --stat-violet: #c084fc;
@@ -125,7 +127,8 @@
       --bad-surface-strong: rgba(168, 40, 34, 0.10);
       --os-current-line: rgba(8, 122, 57, 0.42);
       --os-current-surface: rgba(8, 122, 57, 0.08);
-      --modal-overlay: rgba(240, 245, 252, 0.52);
+      --modal-overlay: rgba(240, 245, 252, 0.78);
+      --modal-surface: rgba(255, 255, 255, 0.98);
       --accent: #005bb5;
       --good: #087a39;
       --warn: #7a4b00;
@@ -164,7 +167,7 @@
       padding:
         max(38px, env(safe-area-inset-top))
         26px
-        calc(var(--nav-height) + var(--nav-offset) + env(safe-area-inset-bottom, 0px) + var(--nav-gap));
+        var(--page-bottom);
       color: var(--ink);
       background:
         radial-gradient(circle at 16% 0%, rgba(110, 150, 255, 0.11), transparent 30%),
@@ -241,11 +244,16 @@
     .item-title,
     .os-name,
     .app-name,
+    .app-name-text,
     .app-desc,
     .sheet-title,
     .sheet-sub,
     .qr-title,
-    .bar-wrap span {
+    .bar-wrap span,
+    #status-label,
+    #alert-text,
+    #notice-text,
+    .toast {
       max-width: 100%;
     }
 
@@ -259,10 +267,6 @@
       border: var(--border);
       border-radius: var(--r-card);
       background: var(--glass);
-      contain: layout style paint;
-    }
-
-    .alert-banner {
       contain: layout style paint;
     }
 
@@ -319,6 +323,7 @@
     .tab svg,
     .nav-tab svg,
     .icon-btn svg,
+    .ghost [data-svg] svg,
     .os-icon svg,
     .app-icon svg {
       width: 19px;
@@ -528,19 +533,7 @@
     }
 
     #copy-all {
-      position: relative;
       min-width: 112px;
-      padding-inline: 34px;
-    }
-
-    #copy-all [data-svg] {
-      position: absolute;
-      inset-inline-start: 12px;
-    }
-
-    #copy-all [data-i18n] {
-      width: 100%;
-      text-align: center;
     }
 
     button:active,
@@ -612,13 +605,19 @@
 
     .panel {
       padding: 22px;
+      min-width: 0;
     }
 
     .profile {
       min-height: 300px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .profile > div {
+      min-width: 0;
     }
 
     .status-line {
@@ -626,6 +625,26 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      min-width: 0;
+    }
+
+    .status-line > .chip {
+      min-width: 0;
+      max-width: min(100%, 240px);
+      flex-shrink: 1;
+    }
+
+    .status-line > .chip-row {
+      flex: 1 1 auto;
+      min-width: 0;
+      justify-content: flex-end;
+    }
+
+    #status-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .chip-row {
@@ -636,6 +655,7 @@
 
     .chip {
       min-height: 28px;
+      max-width: 100%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -647,6 +667,10 @@
       background: var(--chip-bg);
       font-size: 11px;
       font-weight: 620;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .chip.status-active {
@@ -711,11 +735,32 @@
       display: none;
     }
 
+    .profile-shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .profile-shortcuts .ghost {
+      min-width: 0;
+      flex: 1 1 calc(50% - 4px);
+      min-height: 42px;
+      padding: 0 14px;
+    }
+
+    .profile-shortcuts .ghost [data-svg] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      line-height: 0;
+    }
+
     .metrics {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
-      margin-top: 6px;
     }
 
     .metric,
@@ -726,6 +771,7 @@
       border: var(--border);
       border-radius: var(--r-box);
       background: var(--surface);
+      min-width: 0;
     }
 
     .metric {
@@ -737,6 +783,7 @@
       justify-content: center;
       gap: 8px;
       text-align: right;
+      overflow: hidden;
     }
 
     .stat-top {
@@ -841,6 +888,9 @@
       font-size: 11px;
       font-weight: 560;
       text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     html[dir="ltr"] .k {
@@ -855,7 +905,8 @@
       direction: inherit;
       unicode-bidi: plaintext;
       text-align: right;
-      overflow-wrap: anywhere;
+      min-width: 0;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -871,6 +922,7 @@
     html[dir="ltr"] .item-title,
     html[dir="ltr"] .os-name,
     html[dir="ltr"] .app-name,
+    html[dir="ltr"] .app-name-text,
     html[dir="ltr"] .app-desc,
     html[dir="ltr"] .sheet-title,
     html[dir="ltr"] .sheet-sub {
@@ -880,9 +932,7 @@
     .metric .v,
     .detail .v {
       min-height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
+      display: block;
       width: 100%;
     }
 
@@ -896,6 +946,12 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 12px;
+      min-width: 0;
+    }
+
+    .section-head > div:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .title {
@@ -1038,6 +1094,7 @@
       justify-content: center;
       gap: 8px;
       text-align: right;
+      overflow: hidden;
     }
 
     .detail .v {
@@ -1063,6 +1120,7 @@
       line-height: 1.5;
       text-align: center;
       overflow: hidden;
+      contain: layout style paint;
     }
 
     .alert-banner.show {
@@ -1074,6 +1132,7 @@
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     #support-btn.alert-active {
@@ -1128,6 +1187,7 @@
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .list {
@@ -1293,13 +1353,12 @@
     }
 
     .os-name {
-      display: inline-block;
-      max-width: 100%;
+      flex: 1 1 auto;
+      min-width: 0;
       color: var(--ink);
       font-size: 15px;
       font-weight: 740;
       letter-spacing: -0.04em;
-      vertical-align: middle;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1337,8 +1396,13 @@
       visibility: visible;
       opacity: 1;
       pointer-events: auto;
-      backdrop-filter: blur(10px) saturate(125%);
-      -webkit-backdrop-filter: blur(10px) saturate(125%);
+      backdrop-filter: blur(12px) saturate(125%);
+      -webkit-backdrop-filter: blur(12px) saturate(125%);
+    }
+
+    .modal .sheet.glass,
+    .modal .qr-box.glass {
+      background: var(--modal-surface);
     }
 
     .modal .sheet,
@@ -1377,12 +1441,18 @@
       font-size: 17px;
       font-weight: 740;
       letter-spacing: -0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sheet-sub {
       margin: 3px 0 0;
       color: var(--muted);
       font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sheet-body {
@@ -1427,11 +1497,19 @@
     }
 
     .app-name {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
       color: var(--ink);
       font-size: 15px;
       font-weight: 740;
       line-height: 1.4;
+    }
+
+    .app-name-text {
+      min-width: 0;
+      flex: 1 1 auto;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1557,12 +1635,16 @@
       transform: translateX(-50%) translateY(70px);
       opacity: 0;
       pointer-events: none;
+      max-width: min(calc(100% - 24px), 420px);
       padding: 9px 14px;
       border: var(--border);
       border-radius: 999px;
       background: var(--glass-3);
       color: var(--ink);
       font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       transition: opacity 180ms ease, transform 180ms ease;
     }
 
@@ -1583,25 +1665,30 @@
       z-index: 90;
       display: none;
       place-items: center;
-      background: rgba(0, 0, 0, 0.12);
+      background: var(--modal-overlay);
       pointer-events: none;
     }
 
     .loading.show {
       display: grid;
+      pointer-events: auto;
+      backdrop-filter: blur(12px) saturate(125%);
+      -webkit-backdrop-filter: blur(12px) saturate(125%);
     }
 
     .loader {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      min-height: 40px;
-      padding: 0 13px;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 16px;
       border: var(--border);
       border-radius: 999px;
-      background: var(--glass-3);
+      background: var(--modal-surface);
       color: var(--ink);
-      font-size: 12px;
+      font-size: 13px;
+      font-weight: 620;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
     }
 
     .loader::before {
@@ -1628,7 +1715,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 5px;
-      padding: 7px 8px;
+      padding: 8px;
       align-items: stretch;
       border: var(--border);
       border-color: var(--nav-border);
@@ -1646,8 +1733,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 0 4px 4px;
+      gap: 6px;
+      padding: 9px 4px;
       border: 0;
       border-radius: 999px;
       background: transparent;
@@ -1688,6 +1775,20 @@
       display: none !important;
     }
 
+    @media (min-width: 981px) {
+      :root {
+        --page-bottom: max(38px, env(safe-area-inset-bottom, 0px));
+      }
+
+      .tabs {
+        display: flex;
+      }
+
+      .mobile-nav {
+        display: none;
+      }
+    }
+
     @media (max-width: 980px) {
       .topbar {
         grid-template-columns: minmax(0, 1fr) auto;
@@ -1720,7 +1821,7 @@
         padding:
           max(30px, env(safe-area-inset-top))
           18px
-          calc(var(--nav-height) + var(--nav-offset) + env(safe-area-inset-bottom, 0px) + var(--nav-gap));
+          var(--page-bottom);
       }
 
       .topbar {
@@ -1813,8 +1914,39 @@
       transition: none !important;
     }
 
+    html[data-perf="lite"] .modal.show {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    html[data-perf="lite"] body::before {
+      display: none;
+    }
+
+    html[data-perf="lite"] button:active,
+    html[data-perf="lite"] a:active {
+      transform: none;
+    }
+
+    html[data-perf="lite"] .loader::before {
+      animation: none !important;
+    }
+
+    html[data-perf="lite"] .loading.show {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
     html[data-perf="lite"] #support-btn.alert-active {
       animation: none !important;
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .modal.show,
+      .loading.show {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
     }
   </style>
 </head>
@@ -1868,6 +2000,10 @@
             <div>
               <h2 class="username" id="username">—</h2>
               <p class="subline" id="subline" data-i18n="emptyState">لینک اشتراک را وارد کنید</p>
+              <div class="profile-shortcuts hidden" id="profile-shortcuts">
+                <button class="ghost profile-shortcut" type="button" id="copy-sub-link"><span data-svg="copy"></span><span data-i18n="copySubLink">کپی لینک اشتراک</span></button>
+                <button class="ghost profile-shortcut" type="button" id="qr-sub-link"><span data-svg="qr"></span><span data-i18n="qrSubLink">QR اشتراک</span></button>
+              </div>
             </div>
             <div class="metrics" id="metrics"></div>
             <div class="detail-grid" id="details"></div>
@@ -1896,7 +2032,7 @@
               <h2 class="title" data-i18n="configsTitle">کانفیگ‌ها</h2>
               <p class="note" data-i18n="configsNote">لینک اشتراک و کانفیگ‌های کاربر</p>
             </div>
-            <button class="ghost" id="copy-all" type="button"><span data-svg="copy"></span><span data-i18n="copyAll">کپی همه</span></button>
+            <button class="ghost" id="copy-all" type="button"><span data-i18n="copyAll">کپی همه</span></button>
           </div>
           <div class="list" id="config-list"></div>
         </section>
@@ -1947,7 +2083,7 @@
     </section>
   </div>
 
-  <div class="loading" id="loading"><div class="loader" data-i18n="loading">در حال دریافت</div></div>
+  <div class="loading" id="loading"><div class="loader" data-i18n="loading">در حال دریافت اطلاعات</div></div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1989,7 +2125,8 @@
     viewAnimTimer: null,
     usageRequest: 0,
     usageRaw: null,
-    qrPromise: null
+    qrPromise: null,
+    configItems: []
   };
 
   var L = {
@@ -2010,7 +2147,8 @@
       appsTitle: "اپلیکیشن‌ها",
       appsNote: "لیست اپلیکیشن‌ها بر اساس سیستم‌عامل",
       close: "بستن",
-      loading: "در حال دریافت",
+      loading: "در حال دریافت اطلاعات",
+      loadingUsage: "در حال بارگذاری نمودار",
       active: "فعال",
       disabled: "غیرفعال",
       limited: "محدود",
@@ -2042,6 +2180,8 @@
       lowTime: "زمان اشتراک رو به پایان است",
       noConfig: "کانفیگی برای نمایش نیست",
       subLink: "لینک اشتراک",
+      copySubLink: "کپی لینک اشتراک",
+      qrSubLink: "QR اشتراک",
       copy: "کپی",
       copied: "کپی شد",
       support: "پشتیبانی",
@@ -2079,7 +2219,8 @@
       appsTitle: "Apps",
       appsNote: "App list by operating system",
       close: "Close",
-      loading: "Loading",
+      loading: "Fetching account info",
+      loadingUsage: "Loading chart",
       active: "Active",
       disabled: "Disabled",
       limited: "Limited",
@@ -2111,6 +2252,8 @@
       lowTime: "Your subscription expires soon",
       noConfig: "No configs to show",
       subLink: "Subscription link",
+      copySubLink: "Copy subscription link",
+      qrSubLink: "Subscription QR",
       copy: "Copy",
       copied: "Copied",
       support: "Support",
@@ -2147,7 +2290,8 @@
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>',
     net: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.3 2.5 3.5 5.5 3.5 9S14.3 18.5 12 21"></path><path d="M12 3C9.7 5.5 8.5 8.5 8.5 12S9.7 18.5 12 21"></path></svg>',
     apple: '<svg viewBox="5 3 16 17" fill="currentColor"><path d="M16.9 12.1c0-1.8 1.5-2.7 1.6-2.8-.9-1.2-2.2-1.4-2.6-1.4-1.1-.1-2.1.6-2.7.6-.6 0-1.4-.6-2.3-.6-1.2 0-2.4.7-3 1.8-1.3 2.2-.3 5.5.9 7.3.6.9 1.4 1.9 2.4 1.9.9 0 1.3-.6 2.4-.6s1.4.6 2.4.6 1.7-.9 2.3-1.8c.7-1 1-2.1 1-2.1-.1 0-2.4-.9-2.4-2.9zM15.2 6.7c.5-.6.8-1.4.8-2.2-.8 0-1.6.5-2.1 1.1-.5.5-.9 1.3-.8 2.1.8.1 1.6-.4 2.1-1z"></path></svg>',
-    android: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 10h10v7a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-7Z"></path><path d="M8.5 10a3.5 3.5 0 0 1 7 0"></path><path d="M8.5 6.5 7 4.5M15.5 6.5 17 4.5M5 12v4M19 12v4"></path><path d="M10 14h.01M14 14h.01"></path></svg>',
+    android: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2.641.641 0 0 0-.26.85l1.84 3.18C4.41 11.22 3 13.79 3 16.78h18c0-2.99-1.41-5.56-3.4-7.3zM8.5 15.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"></path></svg>',
+    tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="13" rx="2"></rect><path d="M8 21h8"></path><path d="M12 18v3"></path></svg>',
     windows: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h7v6H4V5Zm9 0h7v6h-7V5ZM4 13h7v6H4v-6Zm9 0h7v6h-7v-6Z"></path></svg>',
     linux: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c-2.4 0-4 2.1-4 5.1 0 1.5-.5 2.8-1.3 4.1L5 15.4C4.3 16.8 5.2 18 6.6 18h10.8c1.4 0 2.3-1.2 1.6-2.6l-1.7-3.2C16.5 10.9 16 9.6 16 8.1 16 5.1 14.4 3 12 3Z"></path><path d="M9 19.5 7.8 21M15 19.5l1.2 1.5M10 8h.01M14 8h.01"></path></svg>',
     statCalendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"></path></svg>',
@@ -2161,6 +2305,21 @@
     statGlobe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"></path></svg>',
     statDevice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"></rect><path d="M12 18h.01"></path></svg>'
   };
+
+  function scrollToTop() {
+    var lite = document.documentElement.getAttribute("data-perf") === "lite";
+    window.scrollTo({ top: 0, behavior: lite ? "auto" : "smooth" });
+  }
+
+  function syncRangeButtons() {
+    document.querySelectorAll(".range-btn").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-range") === state.range);
+    });
+  }
+
+  function statCard(kind, label, value, icon, tone) {
+    return '<article class="' + kind + '"><div class="stat-top">' + statIcon(icon, tone) + '<span class="k">' + esc(label) + '</span></div><span class="v">' + esc(value) + '</span></article>';
+  }
 
   function $(id) { return document.getElementById(id); }
   function tr(key) { return (L[state.lang] && L[state.lang][key]) || L.fa[key] || key; }
@@ -2190,8 +2349,10 @@
       el.textContent = tr(el.getAttribute("data-i18n"));
     });
     applyBrand();
-    renderAll();
-    refreshUsageView();
+    if (state.ctx) {
+      renderAll();
+      refreshUsageView();
+    }
     if ($("apps-modal").classList.contains("show") && state.appsModalPlatform) {
       openApps(state.appsModalPlatform);
     }
@@ -2262,7 +2423,7 @@
     var next = viewIndex() + delta;
     if (next < 0 || next >= VIEWS.length) return;
     setView(VIEWS[next], { animate: true, dir: delta > 0 ? "next" : "prev" });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   }
 
   function bindSwipeNav() {
@@ -2391,7 +2552,7 @@
   }
 
   function fetchInfo() {
-    return request(state.ctx.infoUrl, { credentials: "same-origin", headers: { Accept: "application/json" } }, 12000).then(function (res) {
+    return request(state.ctx.infoUrl, { credentials: "same-origin", headers: { Accept: "application/json" } }, 8000).then(function (res) {
       if (!res.ok) throw new Error(tr("infoError") + " (" + res.status + ")");
       return res.json().then(function (data) {
         var user = data && (data.user || data.data || data);
@@ -2447,7 +2608,7 @@
 
   function usageUrl(range) {
     var end = new Date();
-    var days = range === "30d" ? 30 : (range === "7d" ? 7 : 1);
+    var days = range === "7d" ? 7 : 1;
     var start = new Date(end.getTime() - days * 86400000);
     return state.ctx.usageUrl + "?period=" + encodeURIComponent(range === "1d" ? "hour" : "day") + "&start=" + encodeURIComponent(start.toISOString()) + "&end=" + encodeURIComponent(end.toISOString());
   }
@@ -2667,6 +2828,7 @@
     $("status-label").textContent = has ? (tr(status) || status) : tr("unknown");
     $("username").textContent = username;
     $("subline").textContent = has ? "" : tr("emptyState");
+    $("profile-shortcuts").classList.toggle("hidden", !(state.ctx && state.ctx.subUrl));
     document.title = has && username !== "—" ? username : (fa() ? "پنل کاربری" : "User Panel");
 
     $("profile-chips").innerHTML = [
@@ -2676,32 +2838,24 @@
     ].join("");
 
     $("metrics").innerHTML = [
-      metric(tr("expire"), status === "on_hold" && user.on_hold_timeout ? daysLeft(user.on_hold_timeout) : daysLeft(expire), "statCalendar", expireTone(status === "on_hold" ? user.on_hold_timeout : expire, status)),
-      metric(tr("used"), bytes(used), "statTrend", "cyan"),
-      metric(tr("remain"), limit > 0 ? bytes(remain) : "∞", "statRemain", remainTone(used, limit)),
-      metric(tr("limit"), limit > 0 ? bytes(limit) : "∞", "statDatabase", "violet"),
-      metric(tr("online"), online ? dateText(online) : tr("never"), "statActivity", online ? "fuchsia" : "muted"),
-      metric(tr("lifetime"), bytes(get(user, ["lifetime_used_traffic", "lifetime_traffic"]) || used), "statLifetime", "orange")
+      statCard("metric", tr("expire"), status === "on_hold" && user.on_hold_timeout ? daysLeft(user.on_hold_timeout) : daysLeft(expire), "statCalendar", expireTone(status === "on_hold" ? user.on_hold_timeout : expire, status)),
+      statCard("metric", tr("used"), bytes(used), "statTrend", "cyan"),
+      statCard("metric", tr("remain"), limit > 0 ? bytes(remain) : "∞", "statRemain", remainTone(used, limit)),
+      statCard("metric", tr("limit"), limit > 0 ? bytes(limit) : "∞", "statDatabase", "violet"),
+      statCard("metric", tr("online"), online ? dateText(online) : tr("never"), "statActivity", online ? "fuchsia" : "muted"),
+      statCard("metric", tr("lifetime"), bytes(get(user, ["lifetime_used_traffic", "lifetime_traffic"]) || used), "statLifetime", "orange")
     ].join("");
 
     $("details").innerHTML = has ? [
-      detail(tr("created"), get(user, ["created_at", "created"]) ? dateText(get(user, ["created_at", "created"])) : "—", "statCreated", "indigo"),
-      detail(tr("updated"), get(user, ["edit_at", "updated_at", "modified_at"]) ? dateText(get(user, ["edit_at", "updated_at", "modified_at"])) : "—", "statRefresh", "rose"),
-      detail(tr("ip"), get(user, ["ip", "last_ip"]) || "—", "statGlobe", get(user, ["ip", "last_ip"]) ? "warn" : "muted"),
-      detail(tr("deviceCapacity"), formatDeviceCount(deviceLimit), "statDevice", "lime")
+      statCard("detail", tr("created"), get(user, ["created_at", "created"]) ? dateText(get(user, ["created_at", "created"])) : "—", "statCreated", "indigo"),
+      statCard("detail", tr("updated"), get(user, ["edit_at", "updated_at", "modified_at"]) ? dateText(get(user, ["edit_at", "updated_at", "modified_at"])) : "—", "statRefresh", "rose"),
+      statCard("detail", tr("ip"), get(user, ["ip", "last_ip"]) || "—", "statGlobe", get(user, ["ip", "last_ip"]) ? "warn" : "muted"),
+      statCard("detail", tr("deviceCapacity"), formatDeviceCount(deviceLimit), "statDevice", "lime")
     ].join("") : "";
   }
 
   function chip(text) {
     return '<span class="chip">' + esc(text) + '</span>';
-  }
-
-  function metric(label, value, icon, tone) {
-    return '<article class="metric"><div class="stat-top">' + statIcon(icon, tone) + '<span class="k">' + esc(label) + '</span></div><span class="v">' + esc(value) + '</span></article>';
-  }
-
-  function detail(label, value, icon, tone) {
-    return '<article class="detail"><div class="stat-top">' + statIcon(icon, tone) + '<span class="k">' + esc(label) + '</span></div><span class="v">' + esc(value) + '</span></article>';
   }
 
   function decodeAnnounce(raw) {
@@ -2753,13 +2907,14 @@
         icon: "net"
       });
     });
+    state.configItems = items;
     if (!items.length) {
       $("config-list").innerHTML = '<div class="empty">' + esc(tr("noConfig")) + '</div>';
       return;
     }
-    $("config-list").innerHTML = items.map(function (item) {
+    $("config-list").innerHTML = items.map(function (item, index) {
       var canDownload = !!wireguardConfigText(item.payload);
-      return '<article class="config-card" data-title="' + esc(item.title) + '" data-payload="' + esc(item.payload) + '">' +
+      return '<article class="config-card" data-index="' + index + '" data-title="' + esc(item.title) + '">' +
         '<span class="icon">' + svg(item.icon) + '</span>' +
         '<span class="item-main"><span class="item-title">' + esc(item.title) + '</span></span>' +
         '<span class="row-actions">' +
@@ -2894,7 +3049,7 @@
     }).join("");
     var importHtml = app.import_url ? '<a class="import action-import" href="' + esc(resolveUrl(app.import_url)) + '" target="_blank" rel="noopener">' + esc(tr("import")) + '</a>' : "";
     var actions = linkHtml + importHtml;
-    return '<article class="app-card"><div class="app-head"><span class="app-icon">' + iconHtml + '</span><span class="app-info"><span class="app-name">' + esc(pickAppText(app.name) || (typeof app.name === "string" ? app.name : "App")) + (app.recommended ? ' <span class="badge rec">' + esc(tr("recommended")) + '</span>' : '') + '</span>' + (desc ? '<p class="app-desc">' + esc(desc) + '</p>' : '') + '</span></div>' + (actions ? '<div class="app-actions">' + actions + '</div>' : '') + '</article>';
+    return '<article class="app-card"><div class="app-head"><span class="app-icon">' + iconHtml + '</span><span class="app-info"><span class="app-name"><span class="app-name-text">' + esc(pickAppText(app.name) || (typeof app.name === "string" ? app.name : "App")) + '</span>' + (app.recommended ? '<span class="badge rec">' + esc(tr("recommended")) + '</span>' : '') + '</span>' + (desc ? '<p class="app-desc">' + esc(desc) + '</p>' : '') + '</span></div>' + (actions ? '<div class="app-actions">' + actions + '</div>' : '') + '</article>';
   }
 
   function normalizeUsage(data) {
@@ -2924,7 +3079,7 @@
       $("chart").innerHTML = '<div class="empty">' + esc(tr("noUsage")) + '</div>';
       return;
     }
-    var maxBars = range === "1d" ? 8 : (range === "7d" ? 7 : 10);
+    var maxBars = range === "7d" ? 7 : 8;
     var bucket = Math.max(1, Math.ceil(points.length / maxBars));
     var bars = [];
     for (var i = 0; i < points.length; i += bucket) {
@@ -2949,17 +3104,14 @@
       return new Intl.DateTimeFormat(range === "1d" ? "en-US" : (fa() ? "fa-IR" : "en-US"), {
         hour: range === "1d" ? "2-digit" : undefined,
         hour12: false,
-        weekday: range !== "1d" ? "short" : undefined,
-        day: range === "30d" ? "numeric" : undefined
+        weekday: range !== "1d" ? "short" : undefined
       }).format(d).replace(/^24$/, "00");
     } catch (e) { return ""; }
   }
 
   function refreshUsageView() {
     if (!state.ctx) return;
-    document.querySelectorAll(".range-btn").forEach(function (btn) {
-      btn.classList.toggle("active", btn.getAttribute("data-range") === state.range);
-    });
+    syncRangeButtons();
     if (state.usageRaw !== null) {
       renderUsage(normalizeUsage(state.usageRaw), state.range);
       return;
@@ -2970,10 +3122,8 @@
   function loadUsage(range) {
     if (!state.ctx) return;
     state.range = range || state.range;
-    document.querySelectorAll(".range-btn").forEach(function (btn) {
-      btn.classList.toggle("active", btn.getAttribute("data-range") === state.range);
-    });
-    $("chart").innerHTML = '<div class="empty">' + esc(tr("loading")) + '</div>';
+    syncRangeButtons();
+    $("chart").innerHTML = '<div class="empty">' + esc(tr("loadingUsage")) + '</div>';
     var id = ++state.usageRequest;
     fetchUsage(state.range).then(function (data) {
       if (id !== state.usageRequest) return;
@@ -3024,8 +3174,9 @@
 
   function platformIcon(platform) {
     platform = canonical(platform);
-    if (platform === "ios" || platform === "macos" || platform === "appletv") return svg("apple");
-    if (platform === "android" || platform === "androidtv") return svg("android");
+    if (platform === "ios" || platform === "macos") return svg("apple");
+    if (platform === "appletv" || platform === "androidtv") return svg("tv");
+    if (platform === "android") return svg("android");
     if (platform === "windows") return svg("windows");
     if (platform === "linux") return svg("linux");
     return svg("net");
@@ -3184,39 +3335,20 @@
     renderApps();
   }
 
-  function start() {
-    var ctx = makeContext(CONFIG.panelUrl || CONFIG.panel || "", CONFIG.subscriptionUrl || CONFIG.subscription || CONFIG.token || CONFIG.sub || "");
-    if (!ctx) {
-      toast(tr("invalid"));
-      return;
-    }
-    loadAll(ctx);
-  }
-
   function loadAll(ctx) {
     state.ctx = ctx;
     state.user = null;
     state.headers = {};
     state.links = [];
     state.apps = [];
+    state.configItems = [];
     state.usageRaw = null;
+    state.usageRequest++;
     localStorage.setItem(LS.panel, ctx.panel);
     localStorage.setItem(LS.token, ctx.subUrl);
     loading(true);
-    renderAll();
-    loadUsage("1d");
-
-    fetchInfo().then(function (res) {
-      state.user = res.user || {};
-      state.headers = res.headers || {};
-      renderAll();
-    }).catch(function (err) {
-      var message = (err && err.message) || tr("infoError");
-      if (location.protocol === "file:") message += " - " + tr("fileHint");
-      toast(message);
-    }).finally(function () {
-      loading(false);
-    });
+    renderConfigs();
+    renderSupport();
 
     fetchLinks().then(function (links) {
       state.links = links || [];
@@ -3229,19 +3361,43 @@
       renderApps();
       renderAccount();
     });
+
+    fetchInfo().then(function (res) {
+      state.user = res.user || {};
+      state.headers = res.headers || {};
+      renderAccount();
+      renderNotice();
+      renderSupport();
+    }).catch(function (err) {
+      var message = (err && err.message) || tr("infoError");
+      if (location.protocol === "file:") message += " - " + tr("fileHint");
+      toast(message);
+    }).finally(function () {
+      loading(false);
+    });
+
+    setTimeout(function () { loadUsage("1d"); }, 0);
   }
 
   function bindEvents() {
     $("copy-all").addEventListener("click", function () {
       copyText(state.links.join("\n") || (state.ctx && state.ctx.subUrl) || "", $("copy-all"));
     });
+    $("copy-sub-link").addEventListener("click", function () {
+      if (state.ctx && state.ctx.subUrl) copyText(state.ctx.subUrl, $("copy-sub-link"));
+    });
+    $("qr-sub-link").addEventListener("click", function () {
+      if (state.ctx && state.ctx.subUrl) openQr(state.ctx.subUrl, tr("subLink"));
+    });
     $("config-list").addEventListener("click", function (event) {
       var btn = event.target.closest("[data-action]");
       if (!btn) return;
       var card = btn.closest(".config-card");
       if (!card) return;
-      var payload = card.getAttribute("data-payload") || "";
-      var title = card.getAttribute("data-title") || "";
+      var item = state.configItems[Number(card.getAttribute("data-index"))];
+      if (!item) return;
+      var payload = item.payload;
+      var title = card.getAttribute("data-title") || item.title || "";
       var action = btn.getAttribute("data-action");
       if (action === "copy") copyText(payload, btn);
       else if (action === "qr") openQr(payload, title);
@@ -3269,7 +3425,7 @@
     document.querySelectorAll("[data-view]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setView(btn.getAttribute("data-view"));
-        if (btn.closest(".mobile-nav")) window.scrollTo({ top: 0, behavior: "smooth" });
+        if (btn.closest(".mobile-nav")) scrollToTop();
       });
     });
     document.querySelectorAll(".range-btn").forEach(function (btn) {
@@ -3298,6 +3454,7 @@
         var mem = navigator.deviceMemory || 8;
         if (cores <= 4 || mem <= 4) lite = true;
       }
+      if (window.CSS && CSS.supports && !CSS.supports("(backdrop-filter: blur(1px))") && !CSS.supports("(-webkit-backdrop-filter: blur(1px))")) lite = true;
     } catch (e) {}
     if (lite) document.documentElement.setAttribute("data-perf", "lite");
   }
@@ -3307,19 +3464,20 @@
     installSvg(document);
     applyTheme();
     applyLang();
-    applyBrand();
     bindEvents();
     bindSwipeNav();
-    var auto = detectUrl();
-    if (auto) return loadAll(auto);
-    var configured = makeContext(CONFIG.panelUrl || CONFIG.panel || "", CONFIG.subscriptionUrl || CONFIG.subscription || CONFIG.token || CONFIG.sub || "");
-    if (configured) return loadAll(configured);
-    var savedPanel = localStorage.getItem(LS.panel);
-    var savedToken = localStorage.getItem(LS.token);
-    if (savedPanel && savedToken) {
-      var ctx = makeContext(savedPanel, savedToken);
-      if (ctx) loadAll(ctx);
-    }
+    requestAnimationFrame(function () {
+      var auto = detectUrl();
+      if (auto) return loadAll(auto);
+      var configured = makeContext(CONFIG.panelUrl || CONFIG.panel || "", CONFIG.subscriptionUrl || CONFIG.subscription || CONFIG.token || CONFIG.sub || "");
+      if (configured) return loadAll(configured);
+      var savedPanel = localStorage.getItem(LS.panel);
+      var savedToken = localStorage.getItem(LS.token);
+      if (savedPanel && savedToken) {
+        var ctx = makeContext(savedPanel, savedToken);
+        if (ctx) loadAll(ctx);
+      }
+    });
   }
 
   init();
