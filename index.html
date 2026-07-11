@@ -274,7 +274,7 @@
       position: relative;
       z-index: 40;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 12px;
       align-items: center;
       min-height: 64px;
@@ -320,7 +320,6 @@
 
     .brand-logo svg,
     .icon svg,
-    .tab svg,
     .nav-tab svg,
     .icon-btn svg,
     .ghost [data-svg] svg,
@@ -366,32 +365,6 @@
       text-overflow: ellipsis;
     }
 
-    .tabs {
-      display: none;
-      gap: 4px;
-      padding: 4px;
-      border: var(--border);
-      border-radius: var(--r-group);
-      background: var(--chip-bg);
-    }
-
-    .tab {
-      min-height: 38px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 0 12px;
-      border: 0;
-      border-radius: var(--r-control);
-      background: transparent;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 680;
-      transition: 160ms ease;
-    }
-
-    .tab span:last-child,
     .nav-tab span:last-child,
     .small-btn span:last-child,
     .ghost span:last-child,
@@ -401,17 +374,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    body[data-view="account"] .tab[data-view="account"],
-    body[data-view="configs"] .tab[data-view="configs"],
-    body[data-view="apps"] .tab[data-view="apps"],
-    body[data-view="account"] .nav-tab[data-view="account"],
-    body[data-view="configs"] .nav-tab[data-view="configs"],
-    body[data-view="apps"] .nav-tab[data-view="apps"] {
-      color: var(--ink);
-      background: var(--glass-3);
-      border: var(--border);
     }
 
     body[data-view="account"] .mobile-nav .nav-tab[data-view="account"] {
@@ -1775,29 +1737,7 @@
       display: none !important;
     }
 
-    @media (min-width: 981px) {
-      :root {
-        --page-bottom: max(38px, env(safe-area-inset-bottom, 0px));
-      }
-
-      .tabs {
-        display: flex;
-      }
-
-      .mobile-nav {
-        display: none;
-      }
-    }
-
     @media (max-width: 980px) {
-      .topbar {
-        grid-template-columns: minmax(0, 1fr) auto;
-      }
-
-      .tabs {
-        display: none;
-      }
-
       .account-grid {
         grid-template-columns: 1fr;
       }
@@ -1968,12 +1908,6 @@
         </span>
       </div>
 
-      <nav class="tabs" aria-label="sections">
-        <button class="tab" type="button" data-view="account"><span data-svg="user"></span><span data-i18n="account">اطلاعات حساب</span></button>
-        <button class="tab" type="button" data-view="configs"><span data-svg="sliders"></span><span data-i18n="configs">کانفیگ‌ها</span></button>
-        <button class="tab" type="button" data-view="apps"><span data-svg="apps"></span><span data-i18n="apps">اپلیکیشن‌ها</span></button>
-      </nav>
-
       <div class="actions">
         <button class="icon-btn" id="lang-btn" type="button" aria-label="language"><span id="lang-label">FA</span></button>
         <button class="icon-btn" id="theme-btn" type="button" aria-label="theme"><span data-svg="moon"></span></button>
@@ -2052,7 +1986,7 @@
     </main>
   </div>
 
-  <nav class="mobile-nav" aria-label="mobile sections">
+  <nav class="mobile-nav" aria-label="sections">
     <button class="nav-tab" type="button" data-view="account"><span data-svg="user"></span><span data-i18n="account">اطلاعات حساب</span></button>
     <button class="nav-tab" type="button" data-view="configs"><span data-svg="sliders"></span><span data-i18n="configs">کانفیگ‌ها</span></button>
     <button class="nav-tab" type="button" data-view="apps"><span data-svg="apps"></span><span data-i18n="apps">اپلیکیشن‌ها</span></button>
@@ -3425,7 +3359,7 @@
     document.querySelectorAll("[data-view]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setView(btn.getAttribute("data-view"));
-        if (btn.closest(".mobile-nav")) scrollToTop();
+        scrollToTop();
       });
     });
     document.querySelectorAll(".range-btn").forEach(function (btn) {
