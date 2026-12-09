@@ -2517,7 +2517,12 @@
       if (type.indexOf("json") > -1) return res.json().then(parseLinks);
       return res.text().then(parseLinks);
     }).then(function (list) {
-      return list.map(function (x) { return String(x || "").trim(); }).filter(Boolean);
+      list = list.map(function (x) { return String(x || "").trim(); }).filter(Boolean);
+      if (list.length === 1 && !/:\/\//.test(list[0]) && !/^\[Interface\]/i.test(list[0])) {
+        var decoded = b64(list[0]);
+        list = /:\/\//.test(decoded) ? decoded.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
+      }
+      return list.filter(function (x) { return /^[a-z][a-z0-9+.-]*:\/\//i.test(x) || /^\[Interface\]/i.test(x); });
     }).catch(function () { return []; });
   }
 
@@ -2748,7 +2753,9 @@
     var user = state.user || {};
     var has = !!state.user;
     var username = get(user, ["username", "name", "email"]) || "—";
-    var status = statusKey(get(user, ["status", "state", "enabled"]) || "active");
+    var statusRaw = get(user, ["status", "state"]);
+    if (statusRaw == null) statusRaw = (user.enabled === false || user.enabled === "false") ? "disabled" : "active";
+    var status = statusKey(statusRaw);
     var tone = statusTone(status);
     var used = Number(get(user, ["used_traffic", "used", "consumed_traffic", "current_traffic"]) || 0);
     var limit = Number(get(user, ["data_limit", "traffic_limit", "total_traffic", "total"]) || 0);
@@ -3177,9 +3184,17 @@
     if (/^\[Interface\]/i.test(raw)) return raw.slice(-1) === "\n" ? raw : raw + "\n";
     if (!/^wireguard:\/\//i.test(raw)) return null;
     try {
-      var u = new URL(raw);
+      var rest = raw.replace(/^wireguard:\/\//i, "");
+      var rawKey = "";
+      var at = rest.indexOf("@");
+      var cut = rest.search(/[?#]/);
+      if (at > -1 && (cut === -1 || at < cut)) {
+        rawKey = rest.slice(0, at);
+        rest = rest.slice(at + 1);
+      }
+      var u = new URL("wireguard://wg@" + rest);
       var p = u.searchParams;
-      var privateKey = decodeSafe(u.username || wgParam(p, "privatekey") || "");
+      var privateKey = decodeSafe(rawKey || wgParam(p, "privatekey") || "");
       var publicKey = wgParam(p, "publickey");
       var address = wgParam(p, "address");
       var endpoint = wgParam(p, "endpoint");
@@ -3192,8 +3207,6 @@
       if (dns) lines.push("DNS = " + wgList(dns));
       var mtu = wgParam(p, "mtu");
       if (mtu) lines.push("MTU = " + mtu);
-      var reserved = wgParam(p, "reserved");
-      if (reserved) lines.push("Reserved = " + reserved);
       lines.push("", "[Peer]", "PublicKey = " + publicKey.replace(/\s/g, "+"));
       var psk = wgParam(p, "presharedkey");
       if (psk) lines.push("PresharedKey = " + psk.replace(/\s/g, "+"));
