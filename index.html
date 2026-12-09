@@ -3225,7 +3225,7 @@
   }
 
   function downloadText(text, name) {
-    var blob = new Blob([text], { type: "application/x-wireguard-profile;charset=utf-8" });
+    var blob = new Blob([text], { type: "application/octet-stream" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
