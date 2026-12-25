@@ -29,7 +29,6 @@
       --chip-bg: rgba(8, 10, 16, 0.65);
       --nav-bg: rgba(10, 14, 26, 0.92);
       --nav-border: rgba(143, 199, 255, 0.20);
-      --nav-tab-active: rgba(10, 12, 20, 0.40);
       --accent-line: rgba(143, 199, 255, 0.20);
       --accent-surface: rgba(143, 199, 255, 0.035);
       --accent-surface-strong: rgba(143, 199, 255, 0.12);
@@ -64,7 +63,6 @@
       --r-box: 16px;
       --r-control: 14px;
       --r-sm: 12px;
-      --r-group: 18px;
       --page: 1120px;
       --nav-height: 78px;
       --nav-offset: 22px;
@@ -103,7 +101,6 @@
       --chip-bg: rgba(255, 255, 255, 0.82);
       --nav-bg: rgba(255, 255, 255, 0.94);
       --nav-border: rgba(0, 91, 181, 0.14);
-      --nav-tab-active: rgba(255, 255, 255, 0.42);
       --accent-line: rgba(0, 91, 181, 0.18);
       --accent-surface: rgba(0, 91, 181, 0.035);
       --accent-surface-strong: rgba(0, 91, 181, 0.10);
@@ -236,7 +233,6 @@
     .brand-title,
     .brand-sub,
     .username,
-    .subline,
     .title,
     .note,
     .k,
@@ -593,7 +589,7 @@
     .status-line > .chip {
       min-width: 0;
       max-width: min(100%, 240px);
-      flex-shrink: 1;
+      flex-shrink: 0;
     }
 
     .status-line > .chip-row {
@@ -669,7 +665,9 @@
     }
 
     .username {
-      margin: 6px 0 0;
+      /* room for descenders inside the clipped box, without moving the layout */
+      padding-block: 0.2em;
+      margin: calc(6px - 0.2em) 0 -0.2em;
       font-size: clamp(28px, 5vw, 50px);
       font-weight: 760;
       line-height: 0.98;
@@ -681,22 +679,6 @@
       text-overflow: ellipsis;
     }
 
-    .subline {
-      max-width: 620px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 470;
-      line-height: 1.7;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .subline:empty {
-      display: none;
-    }
-
     .profile-shortcuts {
       display: flex;
       flex-wrap: wrap;
@@ -705,7 +687,7 @@
     }
 
     .profile-shortcuts .ghost {
-      min-width: 0;
+      min-width: max-content;
       flex: 1 1 calc(50% - 4px);
       min-height: 42px;
       padding: 0 14px;
@@ -977,6 +959,10 @@
       background: var(--chart-surface);
     }
 
+    .chart > .empty {
+      align-self: center;
+    }
+
     .bars {
       min-height: 190px;
       display: grid;
@@ -1092,9 +1078,6 @@
     #alert-text {
       min-width: 0;
       max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     #support-btn.alert-active {
@@ -1104,18 +1087,9 @@
       animation: support-blink 1.15s ease-in-out infinite;
     }
 
-    html[data-theme="light"] #support-btn.alert-active {
-      animation-name: support-blink-light;
-    }
-
     @keyframes support-blink {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.72; }
-    }
-
-    @keyframes support-blink-light {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.78; }
     }
 
     .notice {
@@ -1143,13 +1117,11 @@
       display: flex;
     }
 
-    .notice a,
     #notice-text {
       min-width: 0;
       max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
+      white-space: pre-line;
     }
 
     .list {
@@ -1742,10 +1714,6 @@
         grid-template-columns: 1fr;
       }
 
-      .detail-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
       .os-grid {
         grid-template-columns: 1fr;
       }
@@ -1804,10 +1772,6 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .detail-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
       .username {
         font-size: clamp(30px, 11vw, 42px);
       }
@@ -1830,6 +1794,88 @@
         max-height: calc(100dvh - 20px);
         border-radius: var(--r-card);
       }
+    }
+
+    @media (max-width: 430px) {
+      .profile-shortcuts .ghost {
+        padding: 0 8px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      /* long labels use a second line next to the icon instead of being cut */
+      .stat-top .k {
+        white-space: normal;
+        line-height: 1.4;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .profile-shortcuts .ghost {
+        flex-basis: auto;
+        padding: 0 6px;
+      }
+
+      .metric,
+      .detail {
+        padding: 12px;
+      }
+
+      .metric .v,
+      .detail .v {
+        font-size: 15px;
+      }
+
+      .metric .stat-icon,
+      .detail .stat-icon {
+        width: 30px;
+        height: 30px;
+      }
+
+      .bar-wrap span[data-short] { font-size: 0; }
+      .bar-wrap span[data-short]::after { content: attr(data-short); font-size: 10px; }
+    }
+
+    .login {
+      display: none;
+      width: min(100%, 440px);
+      margin: 0 auto;
+    }
+
+    .needs-login .login { display: block; }
+    .needs-login main,
+    .needs-login .mobile-nav,
+    .needs-login .notice,
+    .needs-login #alert { display: none; }
+
+    .login .alert-banner { margin: 14px 0 0; }
+
+    .login input {
+      width: 100%;
+      height: 46px;
+      margin: 14px 0 10px;
+      padding: 0 14px;
+      border: var(--border);
+      border-radius: var(--r-control);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .login input:focus { border-color: var(--accent-border-mid); }
+    .login input::placeholder { color: var(--faint); }
+
+    .login .ghost {
+      width: 100%;
+      min-height: 44px;
+      border-color: var(--accent-border-mid);
+      background: var(--accent-surface-strong);
+      color: var(--accent);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1920,8 +1966,16 @@
     </div>
 
     <div class="notice" id="notice">
-      <span id="notice-text"></span>
+      <span id="notice-text" dir="auto"></span>
     </div>
+
+    <form class="login panel glass" id="login" novalidate>
+      <h2 class="title" data-i18n="loginTitle">ورود به اشتراک</h2>
+      <p class="note" data-i18n="emptyState">لینک اشتراک را وارد کنید</p>
+      <div class="alert-banner" id="login-error" role="alert"></div>
+      <input id="login-input" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="ghost" type="submit"><span data-i18n="loginButton">نمایش اشتراک</span></button>
+    </form>
 
     <main>
       <section class="view" id="view-account">
@@ -1933,7 +1987,6 @@
             </div>
             <div>
               <h2 class="username" id="username">—</h2>
-              <p class="subline" id="subline" data-i18n="emptyState">لینک اشتراک را وارد کنید</p>
               <div class="profile-shortcuts hidden" id="profile-shortcuts">
                 <button class="ghost profile-shortcut" type="button" id="copy-sub-link"><span data-svg="copy"></span><span data-i18n="copySubLink">کپی لینک اشتراک</span></button>
                 <button class="ghost profile-shortcut" type="button" id="qr-sub-link"><span data-svg="qr"></span><span data-i18n="qrSubLink">QR اشتراک</span></button>
@@ -2045,8 +2098,8 @@
   var CONFIG = window.PASARGUARD_CONFIG || window.PANEL_USER_CONFIG || {};
 
   var state = {
-    lang: localStorage.getItem(LS.lang) || "fa",
-    theme: localStorage.getItem(LS.theme) || "dark",
+    lang: storageGet(LS.lang) === "en" ? "en" : "fa",
+    theme: storageGet(LS.theme) === "light" ? "light" : "dark",
     ctx: null,
     user: null,
     headers: {},
@@ -2060,6 +2113,7 @@
     usageRequest: 0,
     usageRaw: null,
     qrPromise: null,
+    loginError: null,
     configItems: []
   };
 
@@ -2070,6 +2124,9 @@
       apps: "اپلیکیشن‌ها",
       configTag: "کانفیگ",
       appTag: "اپلیکیشن",
+      loginTitle: "ورود به اشتراک",
+      loginButton: "نمایش اشتراک",
+      loginInput: "لینک یا توکن اشتراک",
       emptyState: "لینک اشتراک را وارد کنید",
       usage: "نمودار مصرف",
       day: "روز",
@@ -2112,12 +2169,14 @@
       usageTotal: "مصرف این بازه",
       lowTraffic: "حجم اشتراک رو به پایان است",
       lowTime: "زمان اشتراک رو به پایان است",
-      noConfig: "کانفیگی برای نمایش نیست",
+      noTraffic: "حجم اشتراک تمام شده است",
+      noTime: "اشتراک شما منقضی شده است",
       subLink: "لینک اشتراک",
       copySubLink: "کپی لینک اشتراک",
       qrSubLink: "QR اشتراک",
       copy: "کپی",
       copied: "کپی شد",
+      copyError: "کپی انجام نشد",
       support: "پشتیبانی",
       qr: "QR",
       download: "دانلود",
@@ -2142,6 +2201,9 @@
       apps: "Apps",
       configTag: "Config",
       appTag: "App",
+      loginTitle: "Open subscription",
+      loginButton: "Show subscription",
+      loginInput: "Subscription link or token",
       emptyState: "Enter your subscription link",
       usage: "Usage chart",
       day: "Day",
@@ -2184,12 +2246,14 @@
       usageTotal: "Traffic in range",
       lowTraffic: "Your remaining traffic is low",
       lowTime: "Your subscription expires soon",
-      noConfig: "No configs to show",
+      noTraffic: "Your traffic is used up",
+      noTime: "Your subscription has expired",
       subLink: "Subscription link",
       copySubLink: "Copy subscription link",
       qrSubLink: "Subscription QR",
       copy: "Copy",
       copied: "Copied",
+      copyError: "Could not copy",
       support: "Support",
       qr: "QR",
       download: "Download",
@@ -2256,6 +2320,40 @@
   }
 
   function $(id) { return document.getElementById(id); }
+
+  // localStorage can be blocked or full; the page must work without it.
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  // Links come from the panel or its headers; never render script URLs.
+  function safeUrl(url) {
+    var value = String(url || "").trim();
+    var scheme = value.replace(/[\u0000-\u0020]/g, "").toLowerCase();
+    return /^(?:javascript|data|vbscript):/.test(scheme) ? "" : value;
+  }
+
+  function sameOrigin(url) {
+    try { return new URL(url).origin === location.origin; } catch (e) { return false; }
+  }
+
+  function copyWithSelection(text) {
+    var ta = document.createElement("textarea");
+    var ok = false;
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px;";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
   function tr(key) { return (L[state.lang] && L[state.lang][key]) || L.fa[key] || key; }
   function fa() { return state.lang === "fa"; }
   function esc(value) {
@@ -2282,6 +2380,9 @@
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
       el.textContent = tr(el.getAttribute("data-i18n"));
     });
+    $("login-input").placeholder = tr("loginInput");
+    $("login-input").setAttribute("aria-label", tr("loginInput"));
+    renderLoginError();
     applyBrand();
     if (state.ctx) {
       renderAll();
@@ -2310,7 +2411,10 @@
     var logo = BRAND.logoUrl || BRAND.logo || "";
     $("brand-title").textContent = name;
     $("brand-subtitle").textContent = sub;
-    $("brand-img").src = logo || "";
+    var img = $("brand-img");
+    img.onerror = function () { $("brand-logo").classList.remove("has-image"); };
+    if (logo) img.src = logo;
+    else img.removeAttribute("src");
     $("brand-logo").classList.toggle("has-image", !!logo);
   }
 
@@ -2418,7 +2522,10 @@
         var keys = ["token", "sub", "sub_token", "subscription", "subscription_token"];
         for (var i = 0; i < keys.length; i++) {
           var q = u.searchParams.get(keys[i]);
-          if (q) return { panel: u.searchParams.get("panel") || u.searchParams.get("panel_url") || u.origin, token: cleanToken(q) };
+          if (q) {
+            if (/^https?:\/\//i.test(q)) return parseInput(q);
+            return { panel: u.searchParams.get("panel") || u.searchParams.get("panel_url") || u.searchParams.get("base_url") || (/^https?:$/.test(u.protocol) ? u.origin : ""), token: cleanToken(q) };
+          }
         }
         var path = u.pathname.replace(/\/+$/, "").replace(/\/(?:info|apps|links|raw|usage)$/i, "");
         var parts = path.split("/").filter(Boolean);
@@ -2431,6 +2538,8 @@
       var ps = p.split("/").filter(Boolean);
       if (ps.length) return { token: cleanToken(ps[ps.length - 1]), subPath: p.charAt(0) === "/" ? p : "/" + p };
     }
+    var pair = raw.match(/^[?#]?(token|sub|sub_token|subscription|subscription_token)=([^&#\s]+)/i);
+    if (pair) return { token: cleanToken(pair[2]) };
     if (!/\s/.test(raw) && raw.indexOf("/") === -1 && raw.indexOf("?") === -1) return { token: cleanToken(raw) };
     return null;
   }
@@ -2459,14 +2568,10 @@
 
   function detectUrl() {
     var direct = parseInput(location.href) || parseInput(location.hash.replace(/^#/, ""));
-    if (direct && direct.token) return makeContext(direct.panel || "", direct);
-    var qs = new URLSearchParams(location.search);
-    var panel = qs.get("panel") || qs.get("panel_url") || qs.get("base_url") || location.origin;
-    var keys = ["token", "sub", "sub_token", "subscription", "subscription_token"];
-    for (var i = 0; i < keys.length; i++) {
-      if (qs.get(keys[i])) return makeContext(panel, qs.get(keys[i]));
-    }
-    return null;
+    var ctx = direct && direct.token ? makeContext("", direct) : null;
+    // A link must not be able to show another server's content on this domain.
+    if (ctx && /^https?:$/.test(location.protocol) && !sameOrigin(ctx.panel)) return null;
+    return ctx;
   }
 
   function request(url, options, timeout) {
@@ -2487,7 +2592,7 @@
 
   function fetchInfo() {
     return request(state.ctx.infoUrl, { credentials: "same-origin", headers: { Accept: "application/json" } }, 8000).then(function (res) {
-      if (!res.ok) throw new Error(tr("infoError") + " (" + res.status + ")");
+      if (!res.ok) throw { status: res.status };
       return res.json().then(function (data) {
         var user = data && (data.user || data.data || data);
         if (data && user && user !== data && typeof user === "object") user = Object.assign({}, data, user);
@@ -2523,17 +2628,15 @@
         list = /:\/\//.test(decoded) ? decoded.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
       }
       return list.filter(function (x) { return /^[a-z][a-z0-9+.-]*:\/\//i.test(x) || /^\[Interface\]/i.test(x); });
-    }).catch(function () { return []; });
+    }).catch(function () { return null; });
   }
 
-  function fetchLinks() {
-    return fetchLinksFrom(state.ctx.linksUrl).then(function (links) {
-      if (links.length) return links;
-      return fetchLinksFrom(state.ctx.rawUrl);
-    }).then(function (links) {
-      if (links.length) return links;
-      return fetchLinksFrom(state.ctx.subUrl);
-    });
+  // Older panels serve the links from /raw or the subscription URL itself. Those are
+  // tried only after a real empty answer, not after a timeout or a network error.
+  function fetchLinks(ctx) {
+    return [ctx.linksUrl, ctx.rawUrl, ctx.subUrl].reduce(function (chain, url) {
+      return chain.then(function (links) { return links && !links.length ? fetchLinksFrom(url) : links; });
+    }, Promise.resolve([])).then(function (links) { return links || []; });
   }
 
   function fetchApps() {
@@ -2606,6 +2709,7 @@
   }
 
   function shortBytes(value) {
+    if (!Number(value)) return num(0) + "G";
     var gb = Number(value || 0) / 1073741824;
     var text = gb < 1 ? gb.toFixed(2) : (gb < 10 ? gb.toFixed(1) : String(Math.round(gb)));
     return num(text.replace(/\.0$/, "")) + "G";
@@ -2648,7 +2752,7 @@
   }
 
   function filterAppDownloadLinks(links) {
-    links = (links || []).filter(function (item) { return item && item.url; });
+    links = (links || []).filter(function (item) { return item && safeUrl(item.url); });
     var lang = appLang();
     var matched = links.filter(function (item) {
       var itemLang = normalizeAppLang(item.language || item.lang || item.locale);
@@ -2724,25 +2828,44 @@
     return num(n) + " " + (n === 1 ? tr("deviceTag") : tr("devices"));
   }
 
-  function expireTone(expire, status) {
-    if (statusKey(status) === "on_hold") return "warn";
-    if (expire) {
-      var end = stamp(expire);
-      if (end) {
-        var days = Math.ceil((end - Date.now()) / 86400000);
-        if (days <= 0) return "bad";
-        if (days <= 7) return "warn";
-      }
-    }
-    return "teal";
+  // One place for the limits behind card colours, alert banner and labels.
+  var LOW_TIME_DAYS = 3;
+
+  function accountState(user) {
+    user = user || {};
+    var raw = get(user, ["status", "state"]);
+    if (raw == null) raw = (user.enabled === false || user.enabled === "false") ? "disabled" : "active";
+    var status = statusKey(raw);
+    var used = Number(get(user, ["used_traffic", "used", "consumed_traffic", "current_traffic"]) || 0);
+    var limit = Number(get(user, ["data_limit", "traffic_limit", "total_traffic", "total"]) || 0);
+    var remain = limit > 0 ? Math.max(0, limit - used) : Infinity;
+    var expire = get(user, ["expire", "expire_date", "expiry_time", "end_time"]);
+    // on_hold: the service period has not started yet, so show its full length;
+    // on_hold_timeout is only the activation deadline.
+    var holdDays = status === "on_hold" && user.on_hold_expire_duration ? Math.max(1, Math.ceil(Number(user.on_hold_expire_duration) / 86400)) : 0;
+    if (status === "on_hold" && user.on_hold_timeout) expire = user.on_hold_timeout;
+    var end = holdDays ? null : stamp(expire);
+    var days = end ? Math.ceil((end - Date.now()) / 86400000) : null;
+    return {
+      status: status,
+      used: used,
+      limit: limit,
+      remain: remain,
+      timeText: holdDays ? num(holdDays) + " " + tr("days") : daysLeft(expire),
+      expired: status === "expired" || (days !== null && days <= 0),
+      lowTime: days !== null && days > 0 && days <= LOW_TIME_DAYS,
+      noTraffic: status === "limited" || (limit > 0 && remain <= 0),
+      lowTraffic: limit > 0 && remain > 0 && remain <= Math.min(1073741824, limit * 0.12)
+    };
   }
 
-  function remainTone(used, limit) {
-    if (limit > 0) {
-      var remain = Math.max(0, limit - used);
-      if (remain <= Math.min(1073741824, limit * 0.12)) return "warn";
-    }
-    return "good";
+  function expireTone(account) {
+    if (account.expired) return "bad";
+    return account.status === "on_hold" || account.lowTime ? "warn" : "teal";
+  }
+
+  function remainTone(account) {
+    return account.noTraffic || account.lowTraffic ? "warn" : "good";
   }
 
   function statIcon(name, tone) {
@@ -2753,35 +2876,32 @@
     var user = state.user || {};
     var has = !!state.user;
     var username = get(user, ["username", "name", "email"]) || "—";
-    var statusRaw = get(user, ["status", "state"]);
-    if (statusRaw == null) statusRaw = (user.enabled === false || user.enabled === "false") ? "disabled" : "active";
-    var status = statusKey(statusRaw);
+    var account = accountState(user);
+    var status = account.status;
     var tone = statusTone(status);
-    var used = Number(get(user, ["used_traffic", "used", "consumed_traffic", "current_traffic"]) || 0);
-    var limit = Number(get(user, ["data_limit", "traffic_limit", "total_traffic", "total"]) || 0);
-    var remain = limit > 0 ? Math.max(0, limit - used) : Infinity;
-    var expire = get(user, ["expire", "expire_date", "expiry_time", "end_time"]);
+    var used = account.used;
+    var limit = account.limit;
     var online = get(user, ["online_at", "last_online", "last_connected_at"]);
     var deviceLimit = get(user, ["hwid_limit", "device_limit", "ip_limit", "max_ips", "max_devices"]);
 
     $("status-dot").className = "dot" + (tone ? " " + tone : "");
-    $("status-label").parentElement.className = "chip " + (tone === "bad" ? "status-bad" : (tone === "warn" ? "status-warn" : "status-active"));
+    $("status-label").parentElement.className = "chip" + (!has ? "" : (tone === "bad" ? " status-bad" : (tone === "warn" ? " status-warn" : " status-active")));
     $("status-label").textContent = has ? (tr(status) || status) : tr("unknown");
     $("username").textContent = username;
-    $("subline").textContent = has ? "" : tr("emptyState");
     $("profile-shortcuts").classList.toggle("hidden", !(state.ctx && state.ctx.subUrl));
     document.title = has && username !== "—" ? username : (fa() ? "پنل کاربری" : "User Panel");
 
     $("profile-chips").innerHTML = [
       chip(num(state.links.length) + " " + tr("configTag")),
       chip(num(state.apps.length) + " " + tr("appTag")),
-      chip(formatDeviceCount(deviceLimit))
+      has ? chip(formatDeviceCount(deviceLimit)) : ""
     ].join("");
 
-    $("metrics").innerHTML = [
-      statCard("metric", tr("expire"), status === "on_hold" && user.on_hold_timeout ? daysLeft(user.on_hold_timeout) : daysLeft(expire), "statCalendar", expireTone(status === "on_hold" ? user.on_hold_timeout : expire, status)),
+    // No numbers before the account is loaded: "unlimited" would be misleading.
+    $("metrics").innerHTML = !has ? "" : [
+      statCard("metric", tr("expire"), account.timeText, "statCalendar", expireTone(account)),
       statCard("metric", tr("used"), bytes(used), "statTrend", "cyan"),
-      statCard("metric", tr("remain"), limit > 0 ? bytes(remain) : "∞", "statRemain", remainTone(used, limit)),
+      statCard("metric", tr("remain"), limit > 0 ? bytes(account.remain) : "∞", "statRemain", remainTone(account)),
       statCard("metric", tr("limit"), limit > 0 ? bytes(limit) : "∞", "statDatabase", "violet"),
       statCard("metric", tr("online"), online ? dateText(online) : tr("never"), "statActivity", online ? "fuchsia" : "muted"),
       statCard("metric", tr("lifetime"), bytes(get(user, ["lifetime_used_traffic", "lifetime_traffic"]) || used), "statLifetime", "orange")
@@ -2806,20 +2926,13 @@
   }
 
   function getAlerts() {
-    var user = state.user || {};
+    if (!state.user) return [];
+    var account = accountState(state.user);
     var alerts = [];
-    var used = Number(get(user, ["used_traffic", "used", "consumed_traffic", "current_traffic"]) || 0);
-    var limit = Number(get(user, ["data_limit", "traffic_limit", "total_traffic", "total"]) || 0);
-    var expire = get(user, ["expire", "expire_date", "expiry_time", "end_time"]);
-    if (limit > 0) {
-      var remain = Math.max(0, limit - used);
-      if (remain <= Math.min(1073741824, limit * 0.12)) alerts.push(tr("lowTraffic"));
-    }
-    var end = stamp(expire);
-    if (end) {
-      var days = Math.ceil((end - Date.now()) / 86400000);
-      if (days > 0 && days <= 3) alerts.push(tr("lowTime"));
-    }
+    if (account.noTraffic) alerts.push(tr("noTraffic"));
+    else if (account.lowTraffic) alerts.push(tr("lowTraffic"));
+    if (account.expired) alerts.push(tr("noTime"));
+    else if (account.lowTime && account.status !== "on_hold") alerts.push(tr("lowTime"));
     return alerts;
   }
 
@@ -2832,7 +2945,7 @@
 
   function renderNotice() {
     var text = decodeAnnounce(state.headers.announce || "");
-    var url = state.headers.announceUrl || "";
+    var url = safeUrl(state.headers.announceUrl);
     $("notice").classList.toggle("show", !!(text || url));
     $("notice-text").innerHTML = esc(text || "") + (url ? ' <a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(tr("linkLabel")) + '</a>' : "");
     renderAlerts();
@@ -2840,7 +2953,7 @@
 
   function renderConfigs() {
     var items = [];
-    if (state.ctx) items.push({ title: tr("subLink"), payload: state.ctx.subUrl, icon: "link" });
+    items.push({ title: tr("subLink"), payload: state.ctx.subUrl, icon: "link" });
     state.links.forEach(function (raw, index) {
       items.push({
         title: configName(raw) || linkType(raw) + " " + num(index + 1),
@@ -2849,10 +2962,6 @@
       });
     });
     state.configItems = items;
-    if (!items.length) {
-      $("config-list").innerHTML = '<div class="empty">' + esc(tr("noConfig")) + '</div>';
-      return;
-    }
     $("config-list").innerHTML = items.map(function (item, index) {
       var canDownload = !!wireguardConfigText(item.payload);
       return '<article class="config-card" data-index="' + index + '" data-title="' + esc(item.title) + '">' +
@@ -2888,7 +2997,7 @@
     if (raw.indexOf("vmess://") === 0) return "VMess";
     if (raw.indexOf("trojan://") === 0) return "Trojan";
     if (raw.indexOf("wireguard://") === 0 || raw.indexOf("[interface]") === 0) return "WireGuard";
-    if (raw.indexOf("hysteria") === 0) return "Hysteria";
+    if (raw.indexOf("hysteria") === 0 || raw.indexOf("hy2://") === 0) return "Hysteria";
     if (raw.indexOf("ss://") === 0 || raw.indexOf("shadowsocks") === 0) return "Shadowsocks";
     if (/^https?:\/\//.test(raw)) return "Link";
     return "Proxy";
@@ -2904,7 +3013,7 @@
       var u = new URL(raw);
       var hash = decodeSafe(u.hash.replace(/^#/, ""));
       if (hash) return hash;
-      return decodeSafe(u.searchParams.get("name") || u.searchParams.get("remark") || u.searchParams.get("tag") || "");
+      return (u.searchParams.get("name") || u.searchParams.get("remark") || u.searchParams.get("tag") || "").trim();
     } catch (e) {}
     var index = raw.indexOf("#");
     return index >= 0 ? decodeSafe(raw.slice(index + 1)) : "";
@@ -2930,7 +3039,7 @@
       platform: platform,
       description: app.description || app.desc || app.subtitle || "",
       download_links: links,
-      import_url: app.import_url || app.import || app.add_url || "",
+      import_url: safeUrl(app.import_url || app.import || app.add_url),
       recommended: !!app.recommended,
       icon: app.icon_url || app.icon || app.logo_url || app.logo || app.image_url || app.image || ""
     };
@@ -3013,40 +3122,55 @@
     return Object.keys(out).sort().map(function (key) { return { time: key, value: out[key] }; });
   }
 
+  // Groups points into fixed time slots, so hours or days without usage keep their
+  // own (empty) bar: 8 bars of 3 hours for a day, 7 bars of one day for a week.
+  function bucketUsage(points, range) {
+    var hourly = range === "1d";
+    var unit = hourly ? 3600000 : 86400000;
+    var size = hourly ? 3 : 1;
+    var count = hourly ? 8 : 7;
+    points = (points || []).map(function (point) {
+      return { time: stamp(point.time), value: Number(point.value) || 0 };
+    }).filter(function (point) { return point.time; });
+    if (!points.length) return [];
+
+    // Start of the current hour/day, on the panel's own hour/day boundaries.
+    var latest = Math.max.apply(null, points.map(function (point) { return point.time; }));
+    var current = latest + Math.max(0, Math.floor((Date.now() - latest) / unit)) * unit;
+    var bars = [];
+    for (var i = 0; i < count; i++) {
+      bars.push({ time: current - ((count - i) * size - 1) * unit, value: 0 });
+    }
+    points.forEach(function (point) {
+      var slot = count - 1 - Math.floor(Math.round((current - point.time) / unit) / size);
+      if (slot >= 0) bars[slot].value += point.value;
+    });
+    return bars;
+  }
+
   function renderUsage(points, range) {
-    points = points || [];
-    if (!points.length) {
+    var bars = bucketUsage(points, range);
+    if (!bars.length) {
       $("usage-total").textContent = tr("usageTotal") + ": —";
       $("chart").innerHTML = '<div class="empty">' + esc(tr("noUsage")) + '</div>';
       return;
     }
-    var maxBars = range === "7d" ? 7 : 8;
-    var bucket = Math.max(1, Math.ceil(points.length / maxBars));
-    var bars = [];
-    for (var i = 0; i < points.length; i += bucket) {
-      bars.push({
-        time: points[i].time,
-        value: points.slice(i, i + bucket).reduce(function (sum, p) { return sum + Number(p.value || 0); }, 0)
-      });
-    }
     var max = Math.max.apply(null, bars.map(function (bar) { return bar.value; })) || 1;
     var total = bars.reduce(function (sum, bar) { return sum + bar.value; }, 0);
     $("usage-total").textContent = tr("usageTotal") + ": " + bytes(total);
-    $("chart").innerHTML = '<div class="bars" style="--bars:' + bars.length + '">' + bars.map(function (bar, index) {
-      var height = Math.max(8, Math.round(bar.value / max * 100));
-      return '<div class="bar-wrap"><div class="bar" title="' + esc(bytes(bar.value)) + '"><i style="--h:' + height + '%"></i><b>' + esc(shortBytes(bar.value)) + '</b></div><span>' + esc(tick(bar.time, range, index, bars.length)) + '</span></div>';
+    $("chart").innerHTML = '<div class="bars" style="--bars:' + bars.length + '">' + bars.map(function (bar) {
+      var height = bar.value > 0 ? Math.max(8, Math.round(bar.value / max * 100)) : 0;
+      var short = range === "1d" ? "" : ' data-short="' + esc(tick(bar.time, range, "narrow")) + '"';
+      return '<div class="bar-wrap"><div class="bar" title="' + esc(bytes(bar.value)) + '">' + (height ? '<i style="--h:' + height + '%"></i>' : "") + '<b>' + esc(shortBytes(bar.value)) + '</b></div><span' + short + '>' + esc(tick(bar.time, range, "short")) + '</span></div>';
     }).join("") + '</div>';
   }
 
-  function tick(time, range, index, count) {
-    var d = new Date(time || Date.now() - Math.max(0, count - 1 - index) * (range === "1d" ? 3 * 3600000 : 86400000));
-    if (isNaN(d.getTime())) return "";
+  function tick(time, range, style) {
     try {
-      return new Intl.DateTimeFormat(range === "1d" ? "en-US" : (fa() ? "fa-IR" : "en-US"), {
-        hour: range === "1d" ? "2-digit" : undefined,
-        hour12: false,
-        weekday: range !== "1d" ? "short" : undefined
-      }).format(d).replace(/^24$/, "00");
+      if (range === "1d") {
+        return num(new Intl.DateTimeFormat("en-US", { hour: "2-digit", hour12: false }).format(new Date(time)).replace(/^24$/, "00"));
+      }
+      return new Intl.DateTimeFormat(fa() ? "fa-IR" : "en-US", { weekday: style }).format(new Date(time));
     } catch (e) { return ""; }
   }
 
@@ -3076,7 +3200,7 @@
   function canonical(value) {
     value = String(value || "other").toLowerCase().replace(/[\s_-]+/g, "");
     if (value === "iphone" || value === "ipad" || value === "ipados") return "ios";
-    if (value === "mac" || value === "macosx" || value === "macintosh") return "macos";
+    if (value === "mac" || value === "macosx" || value === "macintosh" || value === "osx" || value === "darwin") return "macos";
     if (value === "win" || value === "win32" || value === "win64") return "windows";
     if (value === "tvos" || value === "appletvos") return "appletv";
     if (value === "googletv" || value === "firetv") return "androidtv";
@@ -3089,8 +3213,8 @@
     if (/ios|iphone|ipad|singbox-ios/.test(text)) return "ios";
     if (/android tv|google tv|fire tv/.test(text)) return "androidtv";
     if (/android|apk|hiddify-android/.test(text)) return "android";
-    if (/windows|win64|win/.test(text)) return "windows";
     if (/mac|darwin|osx/.test(text)) return "macos";
+    if (/win/.test(text)) return "windows";
     if (/linux|ubuntu|debian|appimage/.test(text)) return "linux";
     if (/web|browser|pwa/.test(text)) return "web";
     return "other";
@@ -3130,6 +3254,7 @@
   }
 
   function copyText(text, btn) {
+    text = String(text || "");
     function done() {
       toast(tr("copied"), "success");
       if (btn) {
@@ -3137,14 +3262,12 @@
         setTimeout(function () { btn.classList.remove("copied"); }, 900);
       }
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(String(text || "")).then(done);
-    var ta = document.createElement("textarea");
-    ta.value = String(text || "");
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    document.body.removeChild(ta);
-    done();
+    function fallback() {
+      if (copyWithSelection(text)) done();
+      else toast(tr("copyError"));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
   }
 
   function loadQrLib() {
@@ -3155,7 +3278,11 @@
       script.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
       script.async = true;
       script.onload = resolve;
-      script.onerror = reject;
+      script.onerror = function () {
+        state.qrPromise = null;
+        script.remove();
+        reject(new Error("QR library failed to load"));
+      };
       document.head.appendChild(script);
     });
     return state.qrPromise;
@@ -3166,6 +3293,7 @@
     $("qr-canvas").textContent = tr("qrLoading");
     openModal("qr-modal");
     loadQrLib().then(function () {
+      if (!$("qr-modal").classList.contains("show")) return;
       $("qr-canvas").innerHTML = "";
       try {
         new QRCode($("qr-canvas"), { text: text, width: 208, height: 208, colorDark: "#111827", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
@@ -3250,7 +3378,7 @@
   }
 
   function decodeSafe(value) {
-    try { return decodeURIComponent(String(value || "").replace(/\+/g, "%20")).trim(); }
+    try { return decodeURIComponent(String(value || "")).trim(); }
     catch (e) { return String(value || "").trim(); }
   }
 
@@ -3267,11 +3395,22 @@
   function openModal(id) {
     $(id).classList.add("show");
     $(id).setAttribute("aria-hidden", "false");
+    lockScroll(true);
   }
 
   function closeModal(id) {
     $(id).classList.remove("show");
     $(id).setAttribute("aria-hidden", "true");
+    if (!modalOpen()) lockScroll(false);
+  }
+
+  // Keeps the page behind an open dialog from scrolling (without a layout shift).
+  function lockScroll(on) {
+    var root = document.documentElement;
+    var gap = window.innerWidth - root.clientWidth;
+    if (on && gap > 0) root.style.paddingRight = gap + "px";
+    else if (!on) root.style.paddingRight = "";
+    root.style.overflow = on ? "hidden" : "";
   }
 
   function renderAll() {
@@ -3282,7 +3421,26 @@
     renderApps();
   }
 
+  function renderLoginError() {
+    var error = state.loginError;
+    var message = error ? tr(error.key) + (error.status ? " (" + num(error.status) + ")" : "") : "";
+    if (error && error.key === "infoError" && location.protocol === "file:") message += " - " + tr("fileHint");
+    $("login-error").textContent = message;
+    $("login-error").classList.toggle("show", !!message);
+  }
+
+  function showLogin(error) {
+    state.ctx = null;
+    state.loginError = error || null;
+    loading(false);
+    renderLoginError();
+    document.body.classList.add("needs-login");
+  }
+
   function loadAll(ctx) {
+    document.body.classList.remove("needs-login");
+    $("login-input").value = ctx.subUrl;
+    state.loginError = null;
     state.ctx = ctx;
     state.user = null;
     state.headers = {};
@@ -3291,42 +3449,48 @@
     state.configItems = [];
     state.usageRaw = null;
     state.usageRequest++;
-    localStorage.setItem(LS.panel, ctx.panel);
-    localStorage.setItem(LS.token, ctx.subUrl);
     loading(true);
     renderConfigs();
     renderSupport();
 
-    fetchLinks().then(function (links) {
+    fetchLinks(ctx).then(function (links) {
+      if (state.ctx !== ctx) return;
       state.links = links || [];
       renderConfigs();
       renderAccount();
     });
 
     fetchApps().then(function (apps) {
+      if (state.ctx !== ctx) return;
       state.apps = apps || [];
       renderApps();
       renderAccount();
     });
 
     fetchInfo().then(function (res) {
+      if (state.ctx !== ctx) return;
       state.user = res.user || {};
       state.headers = res.headers || {};
       renderAccount();
       renderNotice();
       renderSupport();
-    }).catch(function (err) {
-      var message = (err && err.message) || tr("infoError");
-      if (location.protocol === "file:") message += " - " + tr("fileHint");
-      toast(message);
-    }).finally(function () {
+      storageSet(LS.panel, ctx.panel);
+      storageSet(LS.token, ctx.subUrl);
       loading(false);
+    }).catch(function (err) {
+      if (state.ctx === ctx) showLogin({ key: "infoError", status: err && err.status });
     });
 
     setTimeout(function () { loadUsage("1d"); }, 0);
   }
 
   function bindEvents() {
+    $("login").addEventListener("submit", function (event) {
+      event.preventDefault();
+      var ctx = makeContext("", $("login-input").value);
+      if (ctx) loadAll(ctx);
+      else showLogin({ key: "invalid" });
+    });
     $("copy-all").addEventListener("click", function () {
       copyText(state.links.join("\n") || (state.ctx && state.ctx.subUrl) || "", $("copy-all"));
     });
@@ -3347,7 +3511,7 @@
       var title = card.getAttribute("data-title") || item.title || "";
       var action = btn.getAttribute("data-action");
       if (action === "copy") copyText(payload, btn);
-      else if (action === "qr") openQr(payload, title);
+      else if (action === "qr") openQr(wireguardConfigText(payload) || payload, title); // the WireGuard app scans the .conf text
       else if (action === "download") {
         var conf = wireguardConfigText(payload);
         if (conf) downloadText(conf, wireguardFileName(payload, title));
@@ -3361,15 +3525,15 @@
     });
     $("theme-btn").addEventListener("click", function () {
       state.theme = state.theme === "dark" ? "light" : "dark";
-      localStorage.setItem(LS.theme, state.theme);
+      storageSet(LS.theme, state.theme);
       applyTheme();
     });
     $("lang-btn").addEventListener("click", function () {
       state.lang = state.lang === "fa" ? "en" : "fa";
-      localStorage.setItem(LS.lang, state.lang);
+      storageSet(LS.lang, state.lang);
       applyLang();
     });
-    document.querySelectorAll("[data-view]").forEach(function (btn) {
+    document.querySelectorAll(".nav-tab[data-view]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         setView(btn.getAttribute("data-view"));
         scrollToTop();
@@ -3418,12 +3582,11 @@
       if (auto) return loadAll(auto);
       var configured = makeContext(CONFIG.panelUrl || CONFIG.panel || "", CONFIG.subscriptionUrl || CONFIG.subscription || CONFIG.token || CONFIG.sub || "");
       if (configured) return loadAll(configured);
-      var savedPanel = localStorage.getItem(LS.panel);
-      var savedToken = localStorage.getItem(LS.token);
-      if (savedPanel && savedToken) {
-        var ctx = makeContext(savedPanel, savedToken);
-        if (ctx) loadAll(ctx);
-      }
+      var savedPanel = storageGet(LS.panel);
+      var savedToken = storageGet(LS.token);
+      var saved = savedPanel && savedToken ? makeContext(savedPanel, savedToken) : null;
+      if (saved) loadAll(saved);
+      else showLogin();
     });
   }
 
